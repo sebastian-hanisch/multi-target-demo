@@ -17,7 +17,7 @@ sicherer erhält. Die Messung zeigt etwas Differenzierteres.
 Zwei Fahrzeuge mit 10 m/s kreuzen sich unter einem wählbaren Winkel in der Mitte der Fahrt (60 s); das zweite erreicht den Kreuzungspunkt optional einige Sekunden später. Der Sensor liefert je Sekunde
 und Fahrzeug mit der Entdeckungswahrscheinlichkeit eine Position mit Gauß-Rauschen, dazu Fehlalarme (Poisson, gleichverteilt im 300-m-Quadrat) in zufälliger Reihenfolge, ohne Identität. Je Fahrzeug ein
 Kalman-Filter mit konstanter Geschwindigkeit; Spuren starten mit bekannter Identität. Abstand = normiertes Innovationsquadrat, Tor = 99-%-Quantil von Chi-Quadrat mit 2 Freiheitsgraden. Die
-Ungarische Methode ist selbst geschrieben (numpy). Formeln im 📐-Expander, Kern in `mtt_algorithm.py`. Die Bahnen sind gerade Linien mit kleiner Beschleunigungsstörung; die Filter kennen deren Größe.
+Ungarische Methode ist ohne Fremdpaket geschrieben (numpy). Formeln im 📐-Expander, Kern in `mtt_algorithm.py`. Die Bahnen sind gerade Linien mit kleiner Beschleunigungsstörung; die Filter kennen deren Größe.
 
 ## Methodik
 
