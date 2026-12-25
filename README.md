@@ -35,7 +35,7 @@ Alle Zahlen: Anteil über 100 feste Begegnungen, Standardeinstellung (10 Grad, G
 | Frage | Befund |
 |---|---|
 | Wer macht weniger falsche Zuordnungen? | Die **globale Zuordnung bei jedem Winkel**: bei 10 Grad **26 %** der Korrekturen falsch gegen **38 %**, bei 45 Grad **4 %** gegen **8 %**. |
-| Wer vertauscht seltener die Identitäten? | Hängt vom **Zeitversatz** ab. Beide zugleich am Kreuzungspunkt (10 Grad): globale Zuordnung **30 %**, nächste Messung **13 %**. Mit 4 s Zeitversatz: globale Zuordnung **6 %**, nächste Messung **28 %**. |
+| Wer vertauscht seltener die Identitäten? | Hängt vom **Zeitversatz** ab. Ohne Zeitversatz (10 Grad): globale Zuordnung **30 %**, nächste Messung **13 %**. Mit 4 s Zeitversatz: globale Zuordnung **6 %**, nächste Messung **28 %**. |
 | Und bei Fahrunruhe? | Bei exakt geraden Bahnen (0 m/s²) behält die einfache Regel die Identitäten nahezu immer (Vertauschungen unter 3 %), die globale in 77 %; bei 0,3 m/s² vertauscht die einfache Regel **49 %**, die globale **30 %**. |
 | Ab welchem Winkel ist es kein Problem mehr? | Ab etwa 45 Grad vertauscht keine der Regeln mehr als 3 % der Begegnungen. |
 | Fehlalarme | Von 0 auf 3 je Sekunde ändern sich falsche Zuordnungen und Vertauschungen nicht nennenswert (unter 6 bzw. 10 Prozentpunkte): das Tor schließt die weit entfernten Fehlalarme aus. In diesem Aufbau sind sie nicht der Engpass. |
@@ -44,7 +44,7 @@ Alle Zahlen: Anteil über 100 feste Begegnungen, Standardeinstellung (10 Grad, G
 
 - **Die Wahrheit ist das Modell.** Zwei Fahrzeuge auf fast geraden Bahnen, Gauß-Rauschen, bekannte Zahl; kein echter Sensordatensatz.
 - **Die Vertauschung wird nur am Ende gezählt.** Eine zwischenzeitliche Vertauschung, die sich wieder aufhebt, zählt nicht; die Kennzahl misst, ob die Spuren am Ende bei ihren Fahrzeugen sind.
-- **Zugleich am selben Ort ist ein Sonderfall.** Bei Zeitversatz 0 sind beide Fahrzeuge zu einem Zeitpunkt exakt am selben Ort; dann ist die Zuordnung dieser Sekunde nicht entscheidbar.
+- **Zugleich am selben Ort ist ein Sonderfall.** Nur ohne Fahrunruhe sind bei Zeitversatz 0 beide Fahrzeuge zu einem Zeitpunkt exakt am selben Ort; dann ist die Zuordnung dieser Sekunde nicht entscheidbar. Mit der Voreinstellung 0,1 m/s² liegt ihr kleinster Abstand im Median bei 7 m, in 2 von 100 Begegnungen unter 1 m.
 - **Der Befund ist nicht „die einfache Regel ist besser“.** Er ist: die globale Zuordnung korrigiert falsche Zuordnungen, aber die Identitäten hängen an der Geschwindigkeitsschätzung, und die globale Zuordnung kann diese bei gleichzeitigem Aufeinandertreffen und exakt geraden Bahnen schlechter erhalten.
 - **Fehlalarme sind hier harmlos wegen des Aufbaus** (gleichverteilt, 300-m-Quadrat, 99-%-Tor); strukturierte oder dichte Fehlalarme sind nicht gezeigt.
 - **JPDA, MHT:** mehrere Hypothesen über mehrere Sekunden sind nicht umgesetzt.
@@ -60,6 +60,7 @@ Alle Zahlen: Anteil über 100 feste Begegnungen, Standardeinstellung (10 Grad, G
   - Tor-Rate auf echten Messungen gleich 1 − Quantil; Poisson-Mittel der Fehlalarme.
   - Angezeigte Kennzahlen gegen unabhängige Neuberechnung.
 - **Zahlen im README:** `tests/test_claims.py`.
+- **Sätze unter den Experimenten:** folgen den gezeigten Zahlen (`tests/test_verdicts.py`).
 - **Oberfläche:** AppTest-Rauchtest (jeder Button, Regler an Minimum und Maximum, Experiment-Knöpfe) und Footer-Test.
 
 ## Dateistruktur
@@ -70,6 +71,7 @@ Alle Zahlen: Anteil über 100 feste Begegnungen, Standardeinstellung (10 Grad, G
 | `mtt_algorithm.py` | Kern: Kalman-Korrektur, Abstandsmatrix, Ungarische Methode, Zuordnungsregeln |
 | `mtt_scenario.py` | Bahnen, anonyme Messungen mit Aussetzern und Fehlalarmen (ein Generator, Regler schwellen denselben Zufall) |
 | `mtt_evaluation.py` | Tracker, Kennzahlen, Sweeps |
+| `mtt_verdicts.py` | Sätze unter den Experimenten, aus den gerechneten Zahlen |
 | `mtt_constants.py` | Regler-Grenzen, feste Annahmen, Farben, Presets |
 | `mtt_presets.py` | Permalink (Begrenzen), Presets, Zufalls-Seed-Button |
 | `mtt_visualization.py` | Plotly-Abbildungen (Achsen gesperrt) |

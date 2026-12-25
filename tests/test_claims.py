@@ -8,6 +8,7 @@ import pytest
 
 import mtt_constants as C
 import mtt_evaluation as ev
+import mtt_scenario as S
 
 
 @pytest.fixture(scope="module")
@@ -64,6 +65,21 @@ def test_clutter_hardly_changes_anything_in_this_setting(clutter_rows):
     for m in C.METHODS:
         assert abs(hi[m]["wrong"] - lo[m]["wrong"]) < 0.06
         assert abs(hi[m]["swap"] - lo[m]["swap"]) < 0.10
+
+
+def _min_separations(dt, q):
+    return sorted(S.simulate(seed, 10.0, dt, C.DEFAULT_SIGMA, C.DEFAULT_PD, 0.0, q)[0].min_separation for seed in C.SWEEP_SEEDS)
+
+
+def test_crossing_distances_quoted_in_readme_and_preset_help():
+    """Nur ohne Fahrunruhe treffen sich die Fahrzeuge bei Zeitversatz 0 exakt; mit 0,1 m/s² liegt der kleinste Abstand im Median bei
+    7 m (2 von 100 unter 1 m). Mit 4 s Versatz: ohne Unruhe rund 40 m, mit 0,1 m/s² Median 38 m, kleinster Wert 1,4 m."""
+    assert max(_min_separations(0.0, 0.0)) < 1e-9
+    together = _min_separations(0.0, C.DEFAULT_Q)
+    assert (together[49] + together[50]) / 2 == pytest.approx(7.35, abs=0.2) and sum(d < 1.0 for d in together) == 2
+    assert _min_separations(4.0, 0.0) == pytest.approx([39.85] * 100, abs=0.05)
+    apart = _min_separations(4.0, C.DEFAULT_Q)
+    assert apart[0] == pytest.approx(1.42, abs=0.05) and (apart[49] + apart[50]) / 2 == pytest.approx(37.98, abs=0.3)
 
 
 def test_sweeps_use_the_fixed_instances():

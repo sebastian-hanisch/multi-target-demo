@@ -43,8 +43,8 @@ PRESETS = {
     "Steiler Winkel": {"angle": 60.0, "dt": 0.0, "sigma": DEFAULT_SIGMA, "pd": DEFAULT_PD, "clutter": DEFAULT_CLUTTER, "q": DEFAULT_Q, "seed": DEFAULT_SEED},
 }
 PRESET_HELP = {
-    "Standard (Voreinstellung)": "Zwei Fahrzeuge kreuzen sich unter 10 Grad, beide zugleich am Kreuzungspunkt, GPS-Rauschen 15 m, jede zehnte Messung fehlt, keine Fehlalarme: die schwerste Lage für die Zuordnung.",
-    "Zeitversatz am Kreuzungspunkt": "Das zweite Fahrzeug erreicht den Kreuzungspunkt 4 Sekunden nach dem ersten: sie sind nie am selben Ort zugleich.",
+    "Standard (Voreinstellung)": "Zwei Fahrzeuge kreuzen sich unter 10 Grad ohne Zeitversatz, GPS-Rauschen 15 m, im Mittel jede zehnte Messung fehlt, keine Fehlalarme. Durch die Fahrunruhe von 0,1 m/s² sind sie dabei nicht exakt am selben Ort: Der kleinste Abstand liegt im Median der 100 festen Begegnungen bei 7 m.",
+    "Zeitversatz am Kreuzungspunkt": "Das zweite Fahrzeug erreicht den Kreuzungspunkt 4 Sekunden nach dem ersten. Ohne Fahrunruhe bleiben die beiden rund 40 m voneinander entfernt; mit den voreingestellten 0,1 m/s² streut das (über die 100 festen Begegnungen kleinster Abstand 1,4 m, Median 38 m).",
     "Mit Fehlalarmen": "Zwei Fehlalarme je Scan bei 20 Grad: zusätzliche Messungen, die zu keinem Fahrzeug gehören.",
     "Steiler Winkel": "60 Grad: die Fahrzeuge sind schnell wieder auseinander, Verwechslungen sind selten.",
 }

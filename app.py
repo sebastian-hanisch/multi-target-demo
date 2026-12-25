@@ -21,6 +21,7 @@ from mtt_presets import (
     randomize_seed,
     sync_query_params,
 )
+from mtt_verdicts import angle_text, clutter_text, offset_text, unrest_text
 from mtt_visualization import build_scene_map, build_swap_chart, build_wrong_chart
 
 st.set_page_config(page_title="Mehrzielverfolgung – Sebastian Hanisch", layout="wide")
@@ -114,7 +115,7 @@ with st.sidebar:
     angle = st.slider("Kreuzungswinkel (Grad)", *bounds("angle_slider"), key="angle_slider", step=5.0,
                       help="Winkel zwischen den beiden Fahrtrichtungen. Klein heißt: die Bahnen laufen lange nahe beieinander.")
     dt = st.slider("Zeitversatz am Kreuzungspunkt (s)", *bounds("dt_slider"), key="dt_slider", step=1.0,
-                   help="Das zweite Fahrzeug erreicht den Kreuzungspunkt so viele Sekunden nach dem ersten. Null heißt: beide zugleich am selben Ort.")
+                   help="Das zweite Fahrzeug erreicht den Kreuzungspunkt so viele Sekunden nach dem ersten. Null heißt: ohne Versatz; exakt am selben Ort sind beide dann nur ohne Fahrunruhe.")
     q = st.slider("Fahrunruhe (m/s²)", *bounds("q_slider"), key="q_slider", step=0.05,
                   help="Beschleunigungsrauschen der Fahrzeuge (Wahrheit und Annahme der Filter). Null heißt: exakt gerade Bahnen.")
     st.markdown("**Der Sensor**")
@@ -185,12 +186,7 @@ if rows is not None:
         st.plotly_chart(build_swap_chart(rows, "angle", "Kreuzungswinkel (Grad)"), width="stretch", key="angle_swap")
     with c2:
         st.plotly_chart(build_wrong_chart(rows, "angle", "Kreuzungswinkel (Grad)"), width="stretch", key="angle_wrong")
-    r10, r45 = rows[0], next(r for r in rows if r["angle"] == 45.0)
-    st.info(
-        f"Bei {r10['angle']:.0f} Grad sind {pct(r10['nn']['wrong'])} (nächste Messung) und {pct(r10['gnn']['wrong'])} (global) der Korrekturen falsch zugeordnet, bei 45 Grad "
-        f"{pct(r45['nn']['wrong'])} und {pct(r45['gnn']['wrong'])}. **Die globale Zuordnung macht bei jedem Winkel weniger falsche Zuordnungen.** Vertauschte Identitäten: "
-        f"bei {r10['angle']:.0f} Grad {pct(r10['nn']['swap'])} gegen {pct(r10['gnn']['swap'])}, ab etwa 30 Grad kaum noch."
-    )
+    st.info(angle_text(rows, pct))
 
 st.subheader("🔬 Experiment 2: Was ändert der Zeitversatz am Kreuzungspunkt?")
 st.caption(f"Anteil über {len(C.SWEEP_SEEDS)} feste Begegnungen; Winkel und übrige Regler wie in der Seitenleiste, der Zeitversatz läuft von 0 bis 6 s.")
@@ -201,13 +197,7 @@ if orows is not None:
         st.plotly_chart(build_swap_chart(orows, "dt", "Zeitversatz (s)"), width="stretch", key="offset_swap")
     with c2:
         st.plotly_chart(build_wrong_chart(orows, "dt", "Zeitversatz (s)"), width="stretch", key="offset_wrong")
-    o0 = orows[0]
-    o4 = next(r for r in orows if r["dt"] == 4.0)
-    st.info(
-        f"Treffen beide **zugleich** am selben Ort (Zeitversatz 0), vertauscht die globale Zuordnung öfter ({pct(o0['gnn']['swap'])} gegen {pct(o0['nn']['swap'])}); mit **4 s** Zeitversatz "
-        f"kehrt es sich um ({pct(o4['gnn']['swap'])} gegen {pct(o4['nn']['swap'])}). Erklärung: Wenn beide Fahrzeuge denselben Ort treffen, greift die einfache Regel für beide Spuren dieselbe Messung "
-        "und lässt beide mit ihrer Geschwindigkeit weiterlaufen; die globale Zuordnung muss die beiden Messungen auf die Spuren verteilen und kann dabei zufällig falsch liegen."
-    )
+    st.info(offset_text(orows, pct))
 
 st.subheader("🔬 Experiment 3: Und wenn die Fahrzeuge nicht geradeaus fahren?")
 st.caption(f"Anteil über {len(C.SWEEP_SEEDS)} feste Begegnungen; Winkel, Zeitversatz und übrige Regler wie in der Seitenleiste, die Fahrunruhe läuft von 0 bis 0,5 m/s².")
@@ -218,13 +208,7 @@ if urows is not None:
         st.plotly_chart(build_swap_chart(urows, "q", "Fahrunruhe (m/s²)"), width="stretch", key="unrest_swap")
     with c2:
         st.plotly_chart(build_wrong_chart(urows, "q", "Fahrunruhe (m/s²)"), width="stretch", key="unrest_wrong")
-    q0 = urows[0]
-    q3 = next(r for r in urows if r["q"] == 0.3)
-    st.info(
-        f"Bei exakt geraden Bahnen (0 m/s²) behält die einfache Regel die Identitäten in {pct(1 - q0['nn']['swap'])} der Begegnungen, die globale in {pct(1 - q0['gnn']['swap'])}; "
-        f"bei 0,3 m/s² sind es {pct(1 - q3['nn']['swap'])} und {pct(1 - q3['gnn']['swap'])}: sobald die Geschwindigkeit als Gedächtnis weniger hilft, "
-        "hilft die globale Zuordnung."
-    )
+    st.info(unrest_text(urows, pct))
 
 st.subheader("🔬 Experiment 4: Und mit Fehlalarmen?")
 st.caption(f"Anteil über {len(C.SWEEP_SEEDS)} feste Begegnungen; übrige Regler wie in der Seitenleiste, die Fehlalarme laufen von 0 bis 3 je Sekunde.")
@@ -235,11 +219,7 @@ if crows is not None:
         st.plotly_chart(build_swap_chart(crows, "clutter", "Fehlalarme je Sekunde"), width="stretch", key="clutter_swap")
     with c2:
         st.plotly_chart(build_wrong_chart(crows, "clutter", "Fehlalarme je Sekunde"), width="stretch", key="clutter_wrong")
-    c0, c3 = crows[0], crows[-1]
-    st.info(
-        f"Von 0 auf {c3['clutter']:.0f} Fehlalarme je Sekunde ändern sich die falschen Zuordnungen kaum (nächste Messung {pct(c0['nn']['wrong'])} → {pct(c3['nn']['wrong'])}, global "
-        f"{pct(c0['gnn']['wrong'])} → {pct(c3['gnn']['wrong'])}), weil das Tor die weit entfernten Fehlalarme ausschließt: **in diesem Aufbau (150 m Umfeld, 99-%-Tor) sind Fehlalarme nicht der Engpass**."
-    )
+    st.info(clutter_text(crows, pct))
 
 st.markdown("---")
 
@@ -250,7 +230,7 @@ st.markdown(
     """
 | Annahme | Was passiert, wenn sie verletzt ist | Wer setzt an |
 |---|---|---|
-| **Jede Entscheidung gilt endgültig** | Beide Regeln legen sich je Sekunde fest. Treffen die Fahrzeuge zugleich am selben Ort, ist die richtige Entscheidung erst später erkennbar. | Mehrere Hypothesen über mehrere Sekunden (MHT), gewichtete Zuordnung (JPDA) |
+| **Jede Entscheidung gilt endgültig** | Beide Regeln legen sich je Sekunde fest. Kommen die Fahrzeuge einander sehr nahe, ist die richtige Entscheidung oft erst später erkennbar. | Mehrere Hypothesen über mehrere Sekunden (MHT), gewichtete Zuordnung (JPDA) |
 | **Die Zahl der Fahrzeuge ist bekannt** | Spuren werden hier mit bekannter Identität gestartet; wie sie entstehen und enden, ist nicht Teil der Demo. | Spurverwaltung |
 | **Fehlalarme sind gleichverteilt und selten** | Strukturierte Fehlalarme (Reflexe nahe der Fahrzeuge) liegen im Tor und werden zugeordnet. | Modelle für Fehlalarme |
 | **Bewegungsmodell stimmt** | Bei Manövern liegen die Vorhersagen daneben, und beide Zuordnungsregeln verfehlen. | Mehrere Bewegungsmodelle (IMM) |
