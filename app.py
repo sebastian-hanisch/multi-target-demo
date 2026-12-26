@@ -85,6 +85,17 @@ Weiter unten: vier Experimente (**🔬**), **🚧 Wo die Annahmen enden** und de
 """
 )
 
+# erklaerseite:einfach:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/wem-gehoert-die-messung-erklaert.json, nicht von Hand ändern)
+with st.expander("💬 In einfachen Worten"):
+    st.markdown(
+        """
+Zwei Fahrzeuge werden verfolgt, doch der Sensor meldet nur Punkte ohne Namen. Für jedes Fahrzeug führt der Rechner eine **Spur**, die vorhersagt, wo es gerade sein müsste. Dann muss er entscheiden, welcher Punkt zu welcher Spur gehört. Nimmt **jede Spur den Punkt, der ihr am besten passt**, greifen manchmal beide nach demselben. Die **globale Zuordnung** verteilt die Punkte gemeinsam, jeden nur einmal. Das macht seltener Fehler bei einzelnen Punkten, kann aber die beiden Fahrzeuge trotzdem öfter verwechseln. Welche Regel die Namen besser behält, hängt davon ab, wie und wann sich die Fahrzeuge begegnen. Es ist ein vereinfachtes Modell mit erfundenen Werten.
+
+[Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/wem-gehoert-die-messung-erklaert.html)
+        """
+    )
+# erklaerseite:einfach:end
+
 with st.expander("So funktioniert die Zuordnung", expanded=True):
     st.markdown(
         """
@@ -241,6 +252,26 @@ st.markdown(
 st.markdown("---")
 
 with st.expander("📐 Mathematische Formulierung"):
+    # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/wem-gehoert-die-messung-erklaert.json, nicht von Hand ändern)
+    st.markdown(
+        r"""
+**Lesehilfe.** Gegeben sind je Sekunde die Vorhersagen zweier Spuren und Messungen ohne Absender. Gesucht ist, welche Messung $j$ jede Spur $i$ zur Korrektur bekommt: je Spur die mit den kleinsten Kosten $c_{ij}$, oder gemeinsam mit kleinster Kostensumme.
+
+| Symbol | Bedeutung |
+|---|---|
+| $i$, $j$ | Spur (ein Fahrzeug) und Messung |
+| $z_j$ | gemessene Position der Messung $j$ |
+| $H\hat x^i$ | vorhergesagte Position der Spur $i$ |
+| $\nu_{ij}$ | Abweichung der Messung von der Vorhersage (Innovation) |
+| $S^i$ | erwartete Streuung dieser Abweichung (Kovarianzmatrix) |
+| $c_{ij}$ | Kosten: normiertes Abstandsquadrat zwischen Spur $i$ und Messung $j$ |
+| $\gamma$ | Tor: größte Kosten, bei denen eine Messung noch infrage kommt |
+| $\pi$ | gemeinsame Zuordnung der Spuren zu Messungen oder zu keiner |
+
+[Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/wem-gehoert-die-messung-erklaert.html#fachleute)
+        """
+    )
+    # erklaerseite:lesehilfe:end
     st.markdown(
         r"""
 **Spuren.** Je Fahrzeug $i$ ein Kalman-Filter für $x^i = (x, y, v_x, v_y)^\top$ wie in den vorigen Stücken; Messung der Position mit Varianz $r = \sigma^2$ je Achse.
